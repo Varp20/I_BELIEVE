@@ -4,8 +4,10 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
+import lombok.Getter;
 import lombok.Setter;
 
+@Getter
 @Entity
 @Table(name="Task")
 public class Task {
@@ -13,9 +15,9 @@ public class Task {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String Tasks;
+    private String tasks;
     @Setter
-    private String Description;
+    private String description;
 
     @Setter
     @ManyToOne
@@ -27,29 +29,13 @@ public class Task {
     protected Task() {}
     public Task(Long id, String Tasks, String description, User user) {
         this.id = id;
-        this.Tasks = Tasks;
-        this.Description = description;
+        this.tasks = Tasks;
+        this.description = description;
         this.user = user;
     }
 
-    public Long getId() {
-        return this.id;
-    }
-
-    public String getTasks() {
-        return this.Tasks;
-    }
-
     public void setTasks(String tasks) {
-        this.Tasks = Tasks;
-    }
-
-    public String getDescription() {
-        return this.Description;
-    }
-
-    public User getUser() {
-        return user;
+        this.tasks = tasks;
     }
 
 }

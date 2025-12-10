@@ -69,6 +69,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import axios from 'axios';
+import {id} from "postcss-selector-parser";
 
 const msg = ref<string>(".......")
 const users = ref<{ 
@@ -89,7 +90,7 @@ onMounted(async () => {
     })
     msg.value = mug.data
 
-    const dtbs = await axios.get("http://localhost:8080/user/allusers", {
+    const dtbs = await axios.get("http://localhost:8080/user/allusers_with_tasks", {
         auth: {
             username: "evdimid",
             password: "evdimid"

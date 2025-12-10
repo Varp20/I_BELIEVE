@@ -66,7 +66,7 @@ async function load() {
     error.value = null;
     try {
         console.log('route.params.id = ', id.value);
-        const res = await axios.get(`http://localhost:8080/user/byid/${id.value}`, {
+        const res = await axios.get(`http://localhost:8080/user/bydto/${id.value}`, {
             auth: { username: 'evdimid', password: 'evdimid' }
         });
         users.value = [res.data];
