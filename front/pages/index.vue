@@ -1,101 +1,38 @@
 <template>
-  <main class="flex flex-col gap-2 items-center justify-center min-h-screen">
-    <h1>Hello, My Dear</h1>
-    <img :src="`/images/${msg}.png`">
+  <div class="p-8">
+    <h1 class="text-2xl font-bold mb-4">
+      Here is public central Web Page
+    </h1>
 
-    <table class="min-w-[800px] w-full border border-gray-200 text-sm">
-    <thead class="bg-gray-100">
-        <tr>
-            <th class="border px-3 py-2 text-left">Avatar</th>
-            <th class="border px-3 py-2 text-left">ID</th>
-            <th class="border px-3 py-2 text-left">Name</th>
-            <th class="border px-3 py-2 text-left">Completed</th>
-            <th class="border px-3 py-2 text-left">Tasks</th>
-            <th class="border px-3 py-2 text-left">Description</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr v-for="u in users" :key="u.id" class="odd:bg-white even:bg-gray-50">
-            
-            <td class="border px-3 py-2 text-center">
-                <img 
-                    v-if="u.avatar" 
-                    :src="`/images/${u.avatar}`" 
-                    alt="User Avatar"
-                    class="w-8 h-8 rounded-full object-cover mx-auto" 
-                />
-            </td>
-            
-            <td class="border px-3 py-2">{{ u.id }}</td>
-            
-            <td class="border px-3 py-2">
-                <NuxtLink :to="`/user/${u.id}`" class="text-blue-600 hover:underline">
-                    {{ u.name }}
-                </NuxtLink>
-            </td>
+    <div v-if="user" class="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+      <p class="text-lg font-semibold">
+        Logged in as: <span class="text-green-700">{{ user.name }}</span>
+      </p>
 
-            <td class="border px-3 py-2 text-center">
-                <span
-                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                    :class="u.completed
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-gray-100 text-gray-600'"
-                >
-                    {{ u.completed ? 'Completed' : 'In Progress' }}
-                </span>
-            </td>
-            
-            <td class="border px-3 py-2">
-                <ul v-if="u.tasks && u.tasks.length" class="list-disc pl-4">
-                    <li v-for="t in u.tasks" :key="t.id" class="text-xs">
-                        {{ t.tasks }}
-                    </li>
-                </ul>
-            </td>
-            
-            <td class="border px-3 py-2">
-                <ul v-if="u.tasks && u.tasks.length" class="list-disc pl-4">
-                    <li v-for="t in u.tasks" :key="t.id" class="text-xs">
-                        {{ t.description }}
-                    </li>
-                </ul>
-            </td>
-        </tr>
-    </tbody>
-</table>
-  </main>
+      <NuxtLink
+          :to="`/user/me`"
+          class="text-blue-600 underline mt-2 inline-block"
+      >
+        Go to your profile
+      </NuxtLink>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
-import axios from 'axios';
-import {id} from "postcss-selector-parser";
+import { useAuth } from '@/composables/useAuth'
 
-const msg = ref<string>(".......")
-const users = ref<{ 
-    id: number; 
-    name: string; 
-    tasks: any[]; 
-    avatar: string; 
-    completed: boolean 
-}[]>([]);
+const { isAuthenticated, fetchUserProfile, login } = useAuth()
 
-onMounted(async () => {
-    const mug = await axios.get("http://localhost:8080/api/hello", { 
-        responseType: 'text',
-        auth: {
-            username: "evdimid",
-            password: "evdimid"
-        }
-    })
-    msg.value = mug.data
+const user = ref(null)
 
-    const dtbs = await axios.get("http://localhost:8080/user/allusers_with_tasks", {
-        auth: {
-            username: "evdimid",
-            password: "evdimid"
-        }
-    })
-    users.value = dtbs.data
-})
+if (isAuthenticated.value) {
+  fetchUserProfile()
+      .then((profile) => {
+        user.value = profile
+      })
+      .catch(() => {
+        user.value = null
+      })
+}
 </script>
